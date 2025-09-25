@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(to right, #4facfe, #00f2fe);
+      transition: background 0.5s ease-in-out;
+    }
+
+    .weather-container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+      width: 95%;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .weather-container h2 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .search-box {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px 0 0 8px;
+      outline: none;
+    }
+
+    .search-box button {
+      padding: 10px;
+      border: none;
+      background: #4facfe;
+      color: #fff;
+      border-radius: 0 8px 8px 0;
+      cursor: pointer;
+    }
+
+    .weather-info img {
+      width: 100px;
+      margin: 10px 0;
+    }
+
+    .weather-info h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .weather-info p {
+      font-size: 16px;
+      color: #555;
+      margin: 4px 0;
+    }
+
+    .forecast {
+      margin-top: 20px;
+    }
+
+    .forecast h3 {
+      margin-bottom: 10px;
+    }
+
+    .forecast-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.8);
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .card img {
+      width: 50px;
+    }
+
+    .card p {
+      font-size: 14px;
+      margin: 4px 0;
+    }
+
+    @media (max-width: 500px) {
+      .weather-container {
+        padding: 15px;
+      }
+      .weather-info h3 {
+        font-size: 20px;
+      }
+      .weather-info p {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-container">
+    <h2>Weather App</h2>
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Enter city">
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <div class="weather-info" id="weatherInfo">
+      <h3>--</h3>
+      <p>Temperature: --°C</p>
+      <p>Condition: --</p>
+      <p>Feels Like: --°C</p>
+      <p>Humidity: --%</p>
+      <p>Wind Speed: -- m/s</p>
+    </div>
+
+    <div class="forecast" id="forecast">
+      <h6>Created by Techbros Hub</h6>
+      <div class="forecast-cards" id="forecastCards">
+        <!-- Forecast will appear here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiKey = "174ada226ae445eead673be29314cc71"; // Replace with your OpenWeather API key
+
+    async function getWeather() {
+      let city = document.getElementById("cityInput").value.trim();
+      if (city === "") {
+        alert("Please enter a city");
+        return;
+      }
+
+      const weatherURL = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+      const forecastURL = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        // Current weather
+        const response = await fetch(weatherURL);
+        const data = await response.json();
+        if (data.cod !== 200) throw new Error(data.message);
+
+        const icon = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+        changeBackground(data.weather[0].main);
+
+        document.getElementById("weatherInfo").innerHTML = `
+          <h3>${data.name}, ${data.sys.country}</h3>
+          <img src="${icon}" alt="${data.weather[0].description}">
+          <p>Temperature: ${data.main.temp}°C</p>
+          <p>Condition: ${data.weather[0].description}</p>
+          <p>Feels Like: ${data.main.feels_like}°C</p>
+          <p>Humidity: ${data.main.humidity}%</p>
+          <p>Wind Speed: ${data.wind.speed} m/s</p>
+        `;
+
+        // Forecast
+        const forecastRes = await fetch(forecastURL);
+        const forecastData = await forecastRes.json();
+
+        let dailyForecast = {};
+
+        // Group forecast by day (every 24h at 12:00)
+        forecastData.list.forEach(item => {
+          let date = new Date(item.dt * 1000);
+          let day = date.toLocaleDateString(undefined, { weekday: 'short' });
+          let hour = date.getHours();
+
+          if (hour === 12) { // pick midday as daily forecast
+            dailyForecast[day] = item;
+          }
+        });
+
+        let forecastHTML = "";
+        Object.keys(dailyForecast).slice(0, 5).forEach(day => {
+          let item = dailyForecast[day];
+          let icon = `https://openweathermap.org/img/wn/${item.weather[0].icon}.png`;
+          forecastHTML += `
+            <div class="card">
+              <p><b>${day}</b></p>
+              <img src="${icon}" alt="${item.weather[0].description}">
+              <p>${item.main.temp.toFixed(1)}°C</p>
+              <p>${item.weather[0].main}</p>
+            </div>
+          `;
+        });
+
+        document.getElementById("forecastCards").innerHTML = forecastHTML;
+
+      } catch (error) {
+        document.getElementById("weatherInfo").innerHTML = `
+          <p style="color:red;">${error.message}</p>
+        `;
+        document.getElementById("forecastCards").innerHTML = "";
+      }
+    }
+
+    function changeBackground(condition) {
+      let body = document.body;
+      switch (condition.toLowerCase()) {
+        case "clear":
+          body.style.background = "linear-gradient(to right, #fceabb, #f8b500)";
+          break;
+        case "clouds":
+          body.style.background = "linear-gradient(to right, #bdc3c7, #2c3e50)";
+          break;
+        case "rain":
+        case "drizzle":
+          body.style.background = "linear-gradient(to right, #4b79a1, #283e51)";
+          break;
+        case "thunderstorm":
+          body.style.background = "linear-gradient(to right, #141e30, #243b55)";
+          break;
+        case "snow":
+          body.style.background = "linear-gradient(to right, #e0eafc, #cfdef3)";
+          break;
+        default:
+          body.style.background = "linear-gradient(to right, #4facfe, #00f2fe)";
+      }
+    }
+  </script>
+</body>
+</html>

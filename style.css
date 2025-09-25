@@ -1,0 +1,85 @@
+body {
+  background: #f2f2f2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.character {
+  position: relative;
+  width: 150px;
+}
+
+.head {
+  width: 60px;
+  height: 60px;
+  background: #7b4d2a;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.necklace {
+  width: 70px;
+  height: 10px;
+  border: 2px solid gold;
+  border-radius: 50%;
+  margin: -5px auto 0;
+}
+
+.body {
+  width: 90px;
+  height: 100px;
+  background: #7b4d2a;
+  margin: 5px auto;
+  border-radius: 20px;
+  position: relative;
+}
+
+.abs {
+  width: 20px;
+  height: 40px;
+  background: #5a3720;
+  border-radius: 10px;
+  position: absolute;
+  top: 20px;
+  left: 35px;
+}
+
+.abs2 {
+  top: 60px;
+}
+
+.shirt {
+  width: 100px;
+  height: 70px;
+  background: navy;
+  margin: -70px auto 0;
+  border-radius: 20px;
+}
+
+.pants {
+  width: 90px;
+  height: 100px;
+  background: #6a5f4c;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
+.feet {
+  display: flex;
+  justify-content: space-between;
+  width: 100px;
+  margin: 0 auto;
+}
+
+.sandal {
+  width: 40px;
+  height: 20px;
+  background: #5b3620;
+  border-radius: 5px;
+}
+
+.right {
+  margin-left: 20px;
+}
